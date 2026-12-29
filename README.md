@@ -81,8 +81,27 @@ is saved automatically from the webcam.
 ```
 
 Tests verify the model-independent prediction filtering and command-line setup.
-They do not require a camera, PyTorch or OpenCV and do not validate real model
-accuracy. GitHub Actions runs the same smoke tests after a push.
+They need no webcam or PyTorch. The JPEG test uses OpenCV when available.
+The tests do not measure model accuracy. GitHub Actions runs the same smoke tests after a push.
+
+## Capture a carton dataset
+
+Close the detector first. Run this from the repository root with the same virtual environment.
+
+```cmd
+python -m machine_learning.capture_dataset --camera 0
+```
+
+Click the preview, tap **Space** once per photo, then **Q** or **Esc** to exit.
+The green counter is only on the preview. Each run that saves images creates
+a separate folder under `datasets/raw/`. Git ignores that folder. Keep your
+own backup and keep faces, personal labels and prescriptions out of frame.
+
+Start with 20 photos. Try 10 single-carton scenes, 5 with several cartons,
+and 5 without any cartons. Move the objects between shots. Review the JPEGs
+for sharpness and framing before collecting more. Use different lighting
+and layouts across sessions and reserve whole sessions for validation and testing.
+See the [dataset plan](docs/dataset-plan.md) for annotation guidance.
 
 ## F. Keep your changes in GitHub
 
