@@ -1,0 +1,4 @@
+# Python 3.11 (64-bit) recommended. Let pip resolve compatible Torch/TorchVision wheels.
+torch>=2.6,<3
+torchvision>=0.21,<1
+opencv-python>=4.10,<5

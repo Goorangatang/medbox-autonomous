@@ -1,2 +1,121 @@
-# medbox-autonomous
-AI-powered autonomous robotic pharmacy system
+# MedBox Autonomous — AI Vision MVP (v0.1)
+
+A hardware-independent Python computer-vision starter for MedBox. It supports
+webcam preview, pretrained object detection, and image annotation/JSON output.
+No robotic arm, cloud account, medication, GPU, or ROS installation is required.
+
+**Important:** The pretrained SSDLite model recognizes general COCO objects, such
+as a bottle, cup, or person. It is NOT trained to recognize specific medications,
+and may not recognize cartons at all. The next sprint is our custom carton model.
+All coordinates are image pixels, not robot coordinates. This is a lab
+prototype, not a medication-dispensing system.
+
+## A. Get set up on Windows
+
+1. Install Git (https://git-scm.com/download/win), 64-bit Python 3.11
+   (https://www.python.org/downloads/) and VS Code (https://code.visualstudio.com/).
+   During Python installation, enable the command-line launcher; reopen PowerShell.
+2. Clone the repository (or open the cloned folder via GitHub Desktop).
+   If you have already cloned it, skip the first command.
+
+```powershell
+git clone https://github.com/Goorangatang/medbox-autonomous.git
+cd medbox-autonomous
+```
+
+3. Open the cloned folder in VS Code (File > Open Folder). If you cloned before
+   the starter was committed, run `git pull origin main` first.
+4. Open a terminal in VS Code, and create a virtual environment. The following
+   commands use its Python executable directly, so PowerShell script execution
+   policy does not need to change.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+If PyTorch installation fails, use the official PyTorch installation selector
+(https://pytorch.org/get-started/locally/) for Windows, pip, Python and CPU. Install
+the matching torch/torchvision wheels in the virtual environment, and then rerun
+the requirements command. The first model run downloads standard model weights
+from the official TorchVision host, so internet access is needed once.
+
+## B. Test your camera first
+
+```powershell
+.\.venv\Scripts\python.exe -m vision --camera 0 --preview-only
+```
+
+Press Q or Esc to close. If no camera is found, try `--camera 1`, close other apps
+that use the webcam, and check Windows Settings > Privacy & security > Camera.
+
+## C. Run the first AI object detector
+
+Place a bottle or cup in front of the webcam (these are general COCO classes).
+Try a well-lit scene with little clutter.
+
+```powershell
+.\.venv\Scripts\python.exe -m vision --camera 0 --confidence 0.5
+```
+
+A green bounding box and model confidence appear over detected objects. A red
+dot marks each box's pixel center. CPU inference may be slower than the camera
+frame rate. The center is not an approved grasp point.
+
+## D. Test a still image
+
+Save your own photo as `test.jpg` in this project's root (or change the path).
+
+```powershell
+.\.venv\Scripts\python.exe -m vision --image test.jpg --output outputs/detection.jpg --json outputs/detections.json
+```
+
+The output files contain the annotated photo and structured predictions. Nothing
+is saved automatically from the webcam.
+
+## E. Run the tests
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Tests verify the model-independent prediction filtering and command-line setup.
+They do not require a camera, PyTorch or OpenCV and do not validate real model
+accuracy. GitHub Actions runs the same smoke tests after a push.
+
+## F. Keep your changes in GitHub
+
+Create a development branch for new work and push it for review. Do not commit
+real prescription information, private images, credentials, or large model weights.
+
+```powershell
+git switch -c feature/vision-experiments
+git status
+# After editing, add only the files you intend to share.
+git add vision tests docs
+git commit -m "Improve MedBox vision prototype"
+git push -u origin feature/vision-experiments
+```
+
+Open a pull request in GitHub to review the change before merging.
+
+## Structure
+
+- `vision/__main__.py` — webcam / image CLI and visualization
+- `vision/detector.py` — replaceable PyTorch inference adapter
+- `vision/detections.py` — hardware-independent output structure
+- `tests/` — unit tests
+- `docs/dataset-plan.md` — next sprint: custom carton model
+- `.github/workflows/tests.yml` — automated unit tests
+
+## Next milestone
+
+Collect dummy carton photos, annotate them, and train/validate a custom model.
+Only after camera calibration and validation should we add a simulated or physical
+robot driver. The first detector does not identify products, verify barcodes,
+or dispense any medication.
+
+Model choice: TorchVision SSDLite320 MobileNet V3, CPU-first, using standard
+pretrained weights. Review the library, model weights, and dataset licenses
+before production or commercial use.

@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# MedBox prototype: keep local data and model artifacts out of Git
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.env
+.env.*
+!.env.example
+data/
+datasets/
+outputs/
+models/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+test.jpg
