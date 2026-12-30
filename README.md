@@ -103,6 +103,32 @@ Only byte-identical duplicates are skipped. Check report.jsonl for the current
 input list and any errors. Previous outputs remain if you remove an original.
 Label the prepared JPEGs, keeping their filenames and dimensions unchanged.
 
+## Label prepared phone images
+
+Close any other labeling window first. After adding photos to the raw phone
+folder, run both commands from the project root with your environment active.
+
+```cmd
+python -m machine_learning.prepare_phone
+python -m machine_learning.label
+```
+
+The window uses the latest preparation report and skips byte-identical duplicates.
+Use one class, **carton**, for all target medication cartons. Drag a tight
+rectangle around the visible extent of each carton, including tilted ones.
+Leave unrelated items unlabeled. Use Backspace to undo the last box.
+
+- Press Enter after drawing every carton on an image.
+- Press N to confirm a scene with zero targets. Use the button if Caps Lock is on.
+- Right arrow skips a photo. Left arrow goes back. Use Skip for uncertain scenes.
+- Close the window to pause. Drawn boxes are saved immediately in
+  `datasets/annotations/progress.json`. Reopen to resume at the first pending photo.
+- When every image is reviewed, the tool writes `datasets/annotations/cartons.coco.json`.
+  Editing a box marks that photo pending again and removes the outdated export.
+  Back up the prepared images and annotations together. They stay local under
+  the ignored datasets directory. Keep the current raw photos in place when
+  adding new photos so they remain part of the preparation report.
+
 ## Capture a carton dataset
 
 Close the detector first. Run this from the repository root with the same virtual environment.
