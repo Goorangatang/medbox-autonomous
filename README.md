@@ -84,6 +84,25 @@ Tests verify the model-independent prediction filtering and command-line setup.
 They need no webcam or PyTorch. The JPEG test uses OpenCV when available.
 The tests do not measure model accuracy. GitHub Actions runs the same smoke tests after a push.
 
+## Prepare phone photos for annotation
+
+Put your own photos in `datasets/raw/phone/`. Subfolders are included.
+From the project root with your virtual environment active, run
+
+```cmd
+python -m pip install -r requirements-phone.txt
+python -m machine_learning.prepare_phone
+```
+
+The tool creates JPEG copies under `datasets/prepared/phone/` and leaves the
+original HEIC, HEIF, JPEG and PNG files untouched. It uses the primary image,
+applies orientation, removes embedded metadata and limits the long side to
+1600 pixels. Check for visible identifying information before sharing photos.
+The filename is based on the original file content so repeat runs reuse copies.
+Only byte-identical duplicates are skipped. Check report.jsonl for the current
+input list and any errors. Previous outputs remain if you remove an original.
+Label the prepared JPEGs, keeping their filenames and dimensions unchanged.
+
 ## Capture a carton dataset
 
 Close the detector first. Run this from the repository root with the same virtual environment.
