@@ -173,13 +173,36 @@ Open a pull request in GitHub to review the change before merging.
 - `docs/dataset-plan.md` — next sprint: custom carton model
 - `.github/workflows/tests.yml` — automated unit tests
 
-## Next milestone
+## Train and test your carton detector
 
-Collect dummy carton photos, annotate them, and train/validate a custom model.
-Only after camera calibration and validation should we add a simulated or physical
-robot driver. The first detector does not identify products, verify barcodes,
-or dispense any medication.
+After the labeling app confirms all photos are reviewed, close it. Keep your
+prepared photos, report and annotations in place. From the project root with
+the virtual environment active, run these commands one at a time.
 
-Model choice: TorchVision SSDLite320 MobileNet V3, CPU-first, using standard
-pretrained weights. Review the library, model weights, and dataset licenses
-before production or commercial use.
+```cmd
+python -m machine_learning.train --check
+python -m machine_learning.train --epochs 10
+python -m vision --camera 0 --model models/carton/best.pth --confidence 0.5
+```
+
+The check prints photo, box and negative counts. Verify these against your
+collection before training. It checks file consistency but cannot tell whether
+you drew the right boxes. Keep one backup of your local datasets directory.
+
+The default webcam command still uses general SSDLite. The custom detector
+uses a pretrained Faster R-CNN MobileNetV3 320 FPN with a frozen backbone
+and a new two-class predictor (background and carton). It downloads pretrained
+weights once and selects CUDA when available, otherwise CPU. Use --cpu to
+force CPU. The smoke test uses synthetic examples and downloads weights
+when Torch is installed.
+
+The seeded split reserves about 15% each for validation and testing, separately
+for positives and negatives. Similar photos from a single session can cross
+splits. Treat scores as preliminary and try a fresh webcam scene. Select the
+checkpoint by validation F1 at confidence 0.5 and IoU 0.5. The held-out test
+uses the same thresholds. Results, filenames and weights stay in models/carton.
+Back up that folder before retraining because each run replaces the files.
+Only load your own trusted weights.
+
+This experiment detects cartons. It cannot verify a drug, dose, or grasp point.
+Keep physical dispensing disconnected.

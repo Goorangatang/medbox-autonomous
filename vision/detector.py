@@ -3,7 +3,7 @@ from .detections import Detection, decode_predictions
 
 
 class ObjectDetector:
-    def __init__(self, threshold: float = 0.5):
+    def __init__(self, threshold: float = 0.5, checkpoint=None):
         import torch
         from torchvision.models.detection import (
             SSDLite320_MobileNet_V3_Large_Weights,
@@ -12,6 +12,13 @@ class ObjectDetector:
 
         self.torch = torch
         self.threshold = threshold
+        if checkpoint is not None:
+            from machine_learning.carton_model import restore
+            from torchvision.transforms import ConvertImageDtype
+            self.model = restore(checkpoint)
+            self.transform = ConvertImageDtype(torch.float32)
+            self.categories = ["background", "carton"]
+            return
         self.weights = SSDLite320_MobileNet_V3_Large_Weights.DEFAULT
         self.transform = self.weights.transforms()
         self.categories = self.weights.meta["categories"]

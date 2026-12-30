@@ -26,6 +26,7 @@ def parser() -> argparse.ArgumentParser:
     cli.add_argument("--output", type=Path, default=None, help="Save annotated image (image mode only).")
     cli.add_argument("--json", type=Path, default=None, help="Save detection JSON (image mode only).")
     cli.add_argument("--show", action="store_true", help="Show annotated image in a window.")
+    cli.add_argument("--model", type=Path, help="Local MedBox carton checkpoint")
     return cli
 
 
@@ -103,7 +104,7 @@ def run_image(cv2, args, detector):
             "source": str(source),
             "image_width": width,
             "image_height": height,
-            "model": "TorchVision SSDLite320 MobileNet V3 (COCO pretrained)",
+            "model": "MedBox carton" if args.model else "TorchVision SSDLite320 MobileNet V3 (COCO pretrained)",
             "confidence_threshold": args.confidence,
             "coordinate_system": "image_pixels_only",
             "detections": [item.as_dict() for item in detections],
@@ -123,9 +124,9 @@ def main(argv=None) -> int:
         import cv2
         detector = None
         if not args.preview_only:
-            print("Loading pretrained model (first run may download model weights)...")
+            print("Loading carton model..." if args.model else "Loading pretrained model (first run may download model weights)...")
             from .detector import ObjectDetector
-            detector = ObjectDetector(args.confidence)
+            detector = ObjectDetector(args.confidence, checkpoint=args.model)
         if args.camera is not None:
             run_camera(cv2, args, detector)
         else:
