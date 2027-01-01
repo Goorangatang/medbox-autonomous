@@ -27,6 +27,8 @@ def parser() -> argparse.ArgumentParser:
     cli.add_argument("--json", type=Path, default=None, help="Save detection JSON (image mode only).")
     cli.add_argument("--show", action="store_true", help="Show annotated image in a window.")
     cli.add_argument("--model", type=Path, help="Local MedBox carton checkpoint")
+    cli.add_argument("--target-preview", action="store_true",
+                     help="Mark one steady carton center in webcam pixels only.")
     return cli
 
 
@@ -41,6 +43,8 @@ def parse_args(argv=None):
         cli.error("--output, --json and --show are image-mode options.")
     if args.image is not None and not (args.output or args.show or args.json):
         args.output = Path("outputs/detection.jpg")
+    if args.target_preview and (args.camera is None or not args.model or args.preview_only):
+        cli.error("--target-preview requires --camera and --model with detection enabled.")
     return args
 
 
@@ -59,6 +63,8 @@ def draw_detections(cv2, frame, detections):
 
 
 def run_camera(cv2, args, detector):
+    from .target import TargetPreview
+    preview = TargetPreview() if args.target_preview else None
     cap = cv2.VideoCapture(args.camera)
     try:
         if not cap.isOpened():
@@ -69,7 +75,10 @@ def run_camera(cv2, args, detector):
             if not ok:
                 raise RuntimeError("Camera opened but did not return a frame.")
             if detector is not None:
-                draw_detections(cv2, frame, detector.detect(frame))
+                detections = detector.detect(frame)
+                draw_detections(cv2, frame, detections)
+                if preview:
+                    preview.draw(cv2, frame, detections)
             cv2.imshow("MedBox Vision", frame)
             if cv2.waitKey(1) & 0xFF in (ord("q"), ord("Q"), 27):
                 break

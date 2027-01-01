@@ -206,3 +206,21 @@ Only load your own trusted weights.
 
 This experiment detects cartons. It cannot verify a drug, dose, or grasp point.
 Keep physical dispensing disconnected.
+
+## Preview a steady carton center
+
+From the activated Windows environment, run
+
+```bat
+python -m vision --camera 0 --model models/carton/best.pth --confidence 0.30 --target-preview
+```
+
+Keep the camera fixed and place one empty carton fully in view. After five
+consecutive detections with little center movement, a cyan cross marks the
+median center in pixels from the top left. Check the long thin carton on both
+faces. Move it, remove it, or introduce a second detected carton and check
+that the cross clears. Press Q or Esc to exit.
+
+The threshold is for experimentation. A stationary false detection can also
+produce a cross. This preview cannot assess suction, depth, or robot reach.
+It sends no commands. Calibration will depend on the final camera mounting.
