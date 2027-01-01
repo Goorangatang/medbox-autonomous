@@ -15,7 +15,13 @@ class TargetTests(unittest.TestCase):
     def step(self, *items):
         return self.preview.update(items, 640, 480)[1]
 
+    def test_four_by_default(self):
+        for _ in range(3):
+            self.assertIsNone(self.step(box()))
+        self.assertEqual(self.step(box()), (140, 130))
+
     def test_median_after_five(self):
+        self.preview = TargetPreview(5)
         for x in [100, 102, 101, 99]:
             self.assertIsNone(self.step(box(x)))
         self.assertEqual(self.step(box(103)), (141, 130))

@@ -29,6 +29,9 @@ def parser() -> argparse.ArgumentParser:
     cli.add_argument("--model", type=Path, help="Local MedBox carton checkpoint")
     cli.add_argument("--target-preview", action="store_true",
                      help="Mark one steady carton center in webcam pixels only.")
+    cli.add_argument("--stable-frames", type=int, default=4, help="Frames for a steady target.")
+    cli.add_argument("--paper-mm", type=float, nargs=2, metavar=("WIDTH", "HEIGHT"),
+                     help="Map four clicked sheet corners in camera mode.")
     return cli
 
 
@@ -45,6 +48,11 @@ def parse_args(argv=None):
         args.output = Path("outputs/detection.jpg")
     if args.target_preview and (args.camera is None or not args.model or args.preview_only):
         cli.error("--target-preview requires --camera and --model with detection enabled.")
+    if args.stable_frames < 2:
+        cli.error("--stable-frames must be at least 2.")
+    if args.paper_mm and (args.camera is None or not (args.preview_only or args.target_preview)
+                          or not all(math.isfinite(v) and 0 < v <= 10000 for v in args.paper_mm)):
+        cli.error("--paper-mm needs two positive dimensions up to 10000 mm and camera preview mode.")
     return args
 
 
@@ -64,23 +72,38 @@ def draw_detections(cv2, frame, detections):
 
 def run_camera(cv2, args, detector):
     from .target import TargetPreview
-    preview = TargetPreview() if args.target_preview else None
+    from .paper import Paper
+    paper = Paper(*args.paper_mm) if args.paper_mm else None
+    preview = TargetPreview(args.stable_frames) if args.target_preview else None
     cap = cv2.VideoCapture(args.camera)
     try:
         if not cap.isOpened():
             raise RuntimeError("Could not open camera. Check permissions or try --camera 1.")
         print("Camera opened. Click the preview window and press Q or Esc to quit.")
+        if paper:
+            def on_mouse(event, x, y, flags, param):
+                if event == cv2.EVENT_LBUTTONDOWN:
+                    paper.click(x, y)
+
+            cv2.namedWindow("MedBox Vision", cv2.WINDOW_AUTOSIZE)
+            cv2.setMouseCallback("MedBox Vision", on_mouse)
         while True:
             ok, frame = cap.read()
             if not ok:
                 raise RuntimeError("Camera opened but did not return a frame.")
+            point = None
             if detector is not None:
                 detections = detector.detect(frame)
                 draw_detections(cv2, frame, detections)
                 if preview:
-                    preview.draw(cv2, frame, detections)
+                    point = preview.draw(cv2, frame, detections)
+            if paper:
+                paper.draw(frame, point)
             cv2.imshow("MedBox Vision", frame)
-            if cv2.waitKey(1) & 0xFF in (ord("q"), ord("Q"), 27):
+            key = cv2.waitKey(1) & 0xFF
+            if paper and key in (ord("r"), ord("R")):
+                paper.reset()
+            if key in (ord("q"), ord("Q"), 27):
                 break
             if cv2.getWindowProperty("MedBox Vision", cv2.WND_PROP_VISIBLE) < 1:
                 break

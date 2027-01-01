@@ -215,7 +215,7 @@ From the activated Windows environment, run
 python -m vision --camera 0 --model models/carton/best.pth --confidence 0.30 --target-preview
 ```
 
-Keep the camera fixed and place one empty carton fully in view. After five
+Keep the camera fixed and place one empty carton fully in view. After four
 consecutive detections with little center movement, a cyan cross marks the
 median center in pixels from the top left. Check the long thin carton on both
 faces. Move it, remove it, or introduce a second detected carton and check
@@ -224,3 +224,27 @@ that the cross clears. Press Q or Esc to exit.
 The threshold is for experimentation. A stationary false detection can also
 produce a cross. This preview cannot assess suction, depth, or robot reach.
 It sends no commands. Calibration will depend on the final camera mounting.
+
+Use --stable-frames 5 to restore the previous window. This setting affects
+the preview only.
+
+## Practice with a sheet of paper
+
+Fix the webcam in place. Tape a US Letter sheet flat in landscape orientation.
+For other sheets use the actual visible width and height in millimeters.
+
+```bat
+python -m vision --camera 0 --preview-only --paper-mm 279.4 215.9
+python -m vision --camera 0 --model models/carton/best.pth --confidence 0.30 --target-preview --paper-mm 279.4 215.9
+```
+
+Run one command at a time. Click top left, top right, bottom right, bottom left
+in the video. X increases right and Y down. Click a measured mark on the paper
+to check the reading, e.g. 100 mm right and 50 mm down from the top left.
+Try several marks. R resets the mapping. Q exits. Repeat after moving the
+camera or paper and on each launch.
+
+The second command also projects a steady center onto the paper plane.
+Raised objects, lens distortion and inaccurate clicks can shift the result.
+These are practice readings only. Robot coordinates require separate calibration
+with the installed camera, robot base and pickup height.

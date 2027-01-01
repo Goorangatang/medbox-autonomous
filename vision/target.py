@@ -5,9 +5,8 @@ from statistics import median
 
 
 class TargetPreview:
-    frames = 5
-
-    def __init__(self):
+    def __init__(self, frames=4):
+        self.frames = frames
         self.centers = deque(maxlen=self.frames)
 
     def update(self, detections, width, height):
@@ -41,3 +40,4 @@ class TargetPreview:
         scale = min(0.6, width / 720)
         cv2.putText(frame, text, (6, 23), cv2.FONT_HERSHEY_SIMPLEX, scale, (0, 0, 0), 4)
         cv2.putText(frame, text, (6, 23), cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1)
+        return point
