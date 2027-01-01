@@ -30,7 +30,9 @@ def parser() -> argparse.ArgumentParser:
     cli.add_argument("--target-preview", action="store_true",
                      help="Mark one steady carton center in webcam pixels only.")
     cli.add_argument("--stable-frames", type=int, default=4, help="Frames for a steady target.")
-    cli.add_argument("--paper-mm", type=float, nargs=2, metavar=("WIDTH", "HEIGHT"),
+    sheet = cli.add_mutually_exclusive_group()
+    sheet.add_argument("--auto-paper", action="store_true", help="Track the MedBox Letter v1 sheet.")
+    sheet.add_argument("--paper-mm", type=float, nargs=2, metavar=("WIDTH", "HEIGHT"),
                      help="Map four clicked sheet corners in camera mode.")
     return cli
 
@@ -50,6 +52,8 @@ def parse_args(argv=None):
         cli.error("--target-preview requires --camera and --model with detection enabled.")
     if args.stable_frames < 2:
         cli.error("--stable-frames must be at least 2.")
+    if args.auto_paper and not (args.preview_only or args.target_preview):
+        cli.error("--auto-paper requires --preview-only or --target-preview.")
     if args.paper_mm and (args.camera is None or not (args.preview_only or args.target_preview)
                           or not all(math.isfinite(v) and 0 < v <= 10000 for v in args.paper_mm)):
         cli.error("--paper-mm needs two positive dimensions up to 10000 mm and camera preview mode.")
@@ -74,6 +78,9 @@ def run_camera(cv2, args, detector):
     from .target import TargetPreview
     from .paper import Paper
     paper = Paper(*args.paper_mm) if args.paper_mm else None
+    if args.auto_paper:
+        from .board import Board
+        paper = Board()
     preview = TargetPreview(args.stable_frames) if args.target_preview else None
     cap = cv2.VideoCapture(args.camera)
     try:
@@ -91,6 +98,8 @@ def run_camera(cv2, args, detector):
             ok, frame = cap.read()
             if not ok:
                 raise RuntimeError("Camera opened but did not return a frame.")
+            if args.auto_paper:
+                paper.update(frame)
             point = None
             if detector is not None:
                 detections = detector.detect(frame)

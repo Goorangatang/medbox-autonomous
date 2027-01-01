@@ -248,3 +248,26 @@ The second command also projects a steady center onto the paper plane.
 Raised objects, lens distortion and inaccurate clicks can shift the result.
 These are practice readings only. Robot coordinates require separate calibration
 with the installed camera, robot base and pickup height.
+
+## Automatic calibration with MedBox Letter v1
+
+Print MedBox-Letter-v1.pdf at actual size on US Letter, landscape. To regenerate
+the PDF only, install reportlab and run `python make_sheet.py` from the project
+root. Verify both 100 mm scales with a ruler before trusting the dimensions.
+
+```bat
+python -m vision --camera 0 --preview-only --auto-paper
+```
+
+Place the sheet flat on a rigid backing. Tilt is OK. Show all seven markers.
+Four outer markers define the mapping each frame. The inner A, B and C
+markers independently report measured minus expected coordinates in mm.
+All three are at X = 140 mm with Y = 50, 108 and 170 mm respectively.
+Positive Y means below the expected point in print orientation. If a check
+is hidden, move closer or improve lighting. Losing a corner clears the map.
+A uniform print scaling error can go unnoticed by the internal checks.
+
+For the optional carton overlay, replace --preview-only with
+`--target-preview --model models/carton/best.pth --confidence 0.30`.
+Keep the corners visible. This maps the printed plane only. The printed
+checks do not establish robot alignment or accuracy on a raised carton.
